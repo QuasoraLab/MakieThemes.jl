@@ -33,7 +33,7 @@ LineWidth() = LineWidth(1)
 
 function LineWidth(scale::Real)
     base = scale * Length.pt * (1//2)
-    return new(base, base * 1.2, base * 1.5)
+    return LineWidth(base, base * (12//10), base * (15//10))
 end
 
 struct FontSize{T <: Real}
@@ -46,7 +46,7 @@ FontSize() = FontSize(1)
 
 function FontSize(scale::Real)
     base = scale * Length.pt
-    return new(base * 7, base * 6, base * 5)
+    return FontSize(base * 7, base * 6, base * 5)
 end
 
 end # module MakieThemes
