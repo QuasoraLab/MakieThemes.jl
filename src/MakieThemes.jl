@@ -1,6 +1,6 @@
 module MakieThemes
 
-export inter_fonts, LineWidth, FontSize
+export inter_fonts, PixelScale, LineWidth, FontSize
 
 function inter_fonts(; fontdir::String = joinpath(homedir(), "Library", "Fonts"))
     fonts = (
@@ -21,7 +21,7 @@ end
 
 # Makie's unitless figure size can be treated as CSS pixels.
 # 1 inch = 96 px, 1 pt = 4/3 px.
-const Length = (inch = 96//1, mm = (96 * 10) // 254, pt = 4//3)
+const PixelScale = (inch = 96//1, mm = (96 * 10) // 254, pt = 4//3)
 
 struct LineWidth{T <: Real}
     regular::T
@@ -32,7 +32,7 @@ end
 LineWidth() = LineWidth(1)
 
 function LineWidth(scale::Real)
-    base = scale * Length.pt * (1//2)
+    base = scale * PixelScale.pt * (1//2)
     return LineWidth(base, base * (12//10), base * (15//10))
 end
 
@@ -45,7 +45,7 @@ end
 FontSize() = FontSize(1)
 
 function FontSize(scale::Real)
-    base = scale * Length.pt
+    base = scale * PixelScale.pt
     return FontSize(base * 7, base * 6, base * 5)
 end
 
