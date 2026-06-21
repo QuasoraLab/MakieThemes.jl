@@ -1,5 +1,57 @@
 module MakieThemes
 
+import Colors
+
+export effective_rgb_from_alpha, ColorPalette
+
+function effective_rgb_from_alpha(color::Colors.AbstractRGB{T}, alpha::Real) where T
+    return Colors.RGB{T}(
+        1 - alpha * (1 - color.r),
+        1 - alpha * (1 - color.g),
+        1 - alpha * (1 - color.b),
+    )
+end
+
+struct ColorPalette{C <: Colors.Colorant}
+    red   ::C
+    green ::C
+    blue  ::C
+    purple::C
+    pink  ::C
+    brown ::C
+    gray  ::C
+    
+    function ColorPalette(;
+        red   ::CRed    = Colors.colorant"red",
+        green ::CGreen  = Colors.colorant"green",
+        blue  ::CBlue   = Colors.colorant"blue",
+        purple::CPurple = Colors.colorant"purple",
+        pink  ::CPink   = Colors.colorant"pink",
+        brown ::CBrown  = Colors.colorant"brown",
+        gray  ::CGray   = Colors.colorant"gray50",
+    ) where {
+        CRed    <: Colors.Colorant,
+        CGreen  <: Colors.Colorant,
+        CBlue   <: Colors.Colorant,
+        CPurple <: Colors.Colorant,
+        CPink   <: Colors.Colorant,
+        CBrown  <: Colors.Colorant,
+        CGray   <: Colors.Colorant,
+    }
+        ctype = promote_type(CRed, CGreen, CBlue, CPurple, CPink, CBrown, CGray)
+        
+        return new{ctype}(
+            ctype(red),
+            ctype(green),
+            ctype(blue),
+            ctype(purple),
+            ctype(pink),
+            ctype(brown),
+            ctype(gray),
+        )
+    end
+end
+
 export inter_fonts, PixelScale, LineWidth, FontSize
 
 function inter_fonts(; fontdir::String = joinpath(homedir(), "Library", "Fonts"))
