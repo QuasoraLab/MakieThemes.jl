@@ -101,4 +101,8 @@ function FontSize(scale::Real)
     return FontSize(base * 7, base * 6, base * 5)
 end
 
+export PlotCanvas
+
+@enum PlotCanvas canvas_paper=1 canvas_slide=2
+
 end # module MakieThemes
