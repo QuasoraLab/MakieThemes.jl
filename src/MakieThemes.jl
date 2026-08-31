@@ -105,4 +105,79 @@ export PlotCanvas
 
 @enum PlotCanvas canvas_paper=1 canvas_slide=2
 
+export PointBounds, point_bounds, merge_bounds, uniaspect_limits
+
+# Handling Axis(..., aspect = DataAspect(), ...)
+struct PointBounds
+    xlims::NTuple{2, Float64}
+    ylims::NTuple{2, Float64}
+end
+
+function point_bounds(points::AbstractVector{V}) where V <: AbstractVector
+	xmin, xmax = Inf32, -Inf32
+	ymin, ymax = Inf32, -Inf32
+
+	for point in points
+		xmin = min(xmin, point[1])
+		xmax = max(xmax, point[1])
+		ymin = min(ymin, point[2])
+		ymax = max(ymax, point[2])
+	end
+
+	return PointBounds(
+		(Float64(xmin), Float64(xmax)),
+		(Float64(ymin), Float64(ymax)),
+	)
+end
+
+function merge_bounds(bounds::PointBounds...)
+	length(bounds) != 0 || error("")
+
+	xmin, xmax = Inf64, -Inf64
+	ymin, ymax = Inf64, -Inf64
+
+	for b in bounds
+		xmin = min(xmin, b.xlims[1])
+		xmax = max(xmax, b.xlims[2])
+		ymin = min(ymin, b.ylims[1])
+		ymax = max(ymax, b.ylims[2])
+	end
+
+	xmin = min(xmin, 0.0)
+	xmax = max(xmax, 0.0)
+	ymin = min(ymin, 0.0)
+	ymax = max(ymax, 0.0)
+
+	return PointBounds( (xmin, xmax), (ymin, ymax), )
+end
+
+function uniaspect_limits(
+	bounds ::PointBounds,
+	xmargin::Tuple{<:Real, <:Real},
+	ymargin::Tuple{<:Real, <:Real};
+	aspect ::Real = 4 // 3,
+)
+	xsep = bounds.xlims[2] - bounds.xlims[1]
+	ysep = bounds.ylims[2] - bounds.ylims[1]
+
+	x_lo = bounds.xlims[1] - xsep * xmargin[1]
+	y_lo = bounds.ylims[1] - ysep * ymargin[1]
+	x_hi = bounds.xlims[2] + xsep * xmargin[2]
+	y_hi = bounds.ylims[2] + ysep * ymargin[2]
+
+	padded_xsep   = x_hi - x_lo
+	padded_ysep   = y_hi - y_lo
+	padded_aspect = padded_xsep / padded_ysep
+
+	if padded_aspect < aspect # xsep is too short
+		x_hi = x_lo + aspect * padded_ysep
+	end
+	
+	if padded_aspect > aspect # ysep is too short
+		y_hi = y_lo + padded_xsep / aspect
+	end
+
+	return PointBounds( (x_lo, x_hi), (y_lo, y_hi), )
+end
+
 end # module MakieThemes
