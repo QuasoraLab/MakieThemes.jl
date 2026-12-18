@@ -3,5 +3,5 @@
 To install:
 
 ```julia
-Pkg.add(url = "https://codeberg.org/yctai1994/MakieThemes.jl.git", rev = "main")
+Pkg.add(url = "https://github.com/QuasoraLab/MakieThemes.jl.git", rev = "main")
 ```
